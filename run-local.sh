@@ -3,6 +3,11 @@ set -e
 
 cd -- "$(dirname -- "$0")"
 
+if ! command -v mvn >/dev/null 2>&1; then
+    echo "Maven is required. Install Maven and try again." >&2
+    exit 1
+fi
+
 if ! docker compose version >/dev/null 2>&1; then
     echo "Docker Compose is required. Install Docker Desktop or enable Docker Compose." >&2
     exit 1
@@ -34,9 +39,9 @@ trap stop_apps EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-./mvnw -pl song-service spring-boot:run &
+mvn -f song-service/pom.xml spring-boot:run &
 song_pid=$!
-./mvnw -pl resource-service spring-boot:run &
+mvn -f resource-service/pom.xml spring-boot:run &
 resource_pid=$!
 
 while kill -0 "$song_pid" 2>/dev/null && kill -0 "$resource_pid" 2>/dev/null; do
