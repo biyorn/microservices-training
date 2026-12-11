@@ -23,13 +23,23 @@ final class Ids {
         } catch (NumberFormatException ignored) {
             // The input is numeric but out of range.
         }
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid ID: " + value + ". ID must be a positive integer");
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid value '" + value + "' for ID. Must be a positive integer");
     }
 
     static List<Integer> parseCsv(String values) {
         if (values.length() > MAX_CSV_LENGTH) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CSV string is too long. Maximum length is 200 characters");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CSV string is too long: received " + values.length() + " characters, maximum allowed is " + MAX_CSV_LENGTH);
         }
-        return Arrays.stream(values.split(",", -1)).map(Ids::parse).distinct().toList();
+        return Arrays.stream(values.split(",", -1))
+                .map(value -> {
+                    try {
+                        return parse(value);
+                    } catch (ResponseStatusException exception) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "Invalid ID format: '" + value + "'. Only positive integers are allowed");
+                    }
+                })
+                .distinct()
+                .toList();
     }
 }

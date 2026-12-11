@@ -27,7 +27,7 @@ public class SongServiceImpl implements SongService {
         Song song = new Song(metadata.id(), metadata.name(), metadata.artist(), metadata.album(),
                 metadata.duration(), metadata.year());
         if (!repository.insert(song)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Song metadata for resource ID=" + song.id() + " already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Metadata for resource ID=" + song.id() + " already exists");
         }
         return song.id();
     }
@@ -36,7 +36,7 @@ public class SongServiceImpl implements SongService {
     public SongDto get(String value) {
         int id = Ids.parse(value);
         Song song = repository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Song metadata for resource ID=" + id + " not found"));
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Song metadata for ID=" + id + " not found"));
         return new SongDto(song.id(), song.name(), song.artist(), song.album(), song.duration(), song.year());
     }
 
