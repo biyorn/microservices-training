@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -19,11 +20,11 @@ class SongClient {
 
     private final RestClient client;
 
-    SongClient(@Value("${song-service.base-url}") String baseUrl) {
+    SongClient(@LoadBalanced RestClient.Builder builder, @Value("${song-service.base-url}") String baseUrl) {
         HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(Duration.ofSeconds(5));
-        this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(requestFactory).build();
+        this.client = builder.baseUrl(baseUrl).requestFactory(requestFactory).build();
     }
 
     boolean create(int id, Mp3MetadataExtractor.Tags tags) {

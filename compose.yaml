@@ -1,4 +1,13 @@
 services:
+  eureka-server:
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    environment:
+      EUREKA_SERVER_PORT: 8761
+    ports:
+      - "${EUREKA_SERVER_LOCAL_PORT:-8761}:8761"
+
   resource-db:
     image: postgres:16-alpine
     environment:
@@ -39,9 +48,12 @@ services:
       SONG_DB_URL: ${SONG_DB_URL}
       SONG_DB_USER: ${SONG_DB_USER}
       SONG_DB_PASSWORD: ${SONG_DB_PASSWORD}
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL:-http://eureka-server:8761/eureka/}
     ports:
-      - "${SONG_SERVICE_LOCAL_PORT}:8082"
+      - "${SONG_SERVICE_PORT_RANGE:-28082-28083}:8082"
     depends_on:
+      eureka-server:
+        condition: service_started
       song-db:
         condition: service_healthy
 
@@ -54,10 +66,13 @@ services:
       RESOURCE_DB_USER: ${RESOURCE_DB_USER}
       RESOURCE_DB_PASSWORD: ${RESOURCE_DB_PASSWORD}
       SONG_SERVICE_BASE_URL: ${SONG_SERVICE_INTERNAL_URL}
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL:-http://eureka-server:8761/eureka/}
     ports:
       - "${RESOURCE_SERVICE_LOCAL_PORT}:8081"
     depends_on:
       resource-db:
         condition: service_healthy
       song-service:
+        condition: service_started
+      eureka-server:
         condition: service_started
